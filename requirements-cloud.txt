@@ -1,0 +1,6 @@
+# 云化阶段依赖（本地 SQLite 运行不需要安装）
+# 生产 API：PostgreSQL 驱动
+psycopg[binary]>=3.2,<4
+# 本地开发/迁移测试：windows 自带嵌入式 PostgreSQL 二进制
+# 只在开发机安装；生产用云数据库时不需要
+pgserver>=0.1.4

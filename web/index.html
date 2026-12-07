@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工作台</title>
+<script>if (/^\/admin(?:\/|$)/.test(location.pathname)) document.documentElement.classList.add('admin-surface');</script>
+<link rel="stylesheet" href="/web/style.css?v=89">
+<link rel="stylesheet" href="/web/home.css?v=113">
+<script src="/web/layout.js?v=2"></script>
+</head>
+<body>
+<div class="login-overlay" id="loginOverlay" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <h1>工作台</h1>
+    <p class="login-hint">请输入管理员分配的账号</p>
+    <label for="loginUser">账号</label>
+    <input id="loginUser" name="username" autocomplete="username" required autofocus>
+    <label for="loginPass">密码</label>
+    <input id="loginPass" name="password" type="password" autocomplete="current-password" required>
+    <p class="login-error" id="loginError" role="alert"></p>
+    <button class="primary-btn" type="submit" id="loginSubmit">登录</button>
+  </form>
+</div>
+<div class="shell">
+
+<aside class="sidebar">
+  <a class="side-logo" href="#home-section" aria-label="工作台首页" title="工作台"><strong class="sidebar-name">工作台</strong></a>
+  <button type="button" class="side-drawer-close" id="sideDrawerClose" aria-label="关闭导航">×</button>
+  <nav class="side-nav" id="sideNav" aria-label="工作台导航">
+    <a href="#home-section" data-sec="home" title="首页"><span data-shell-icon="home" aria-hidden="true"></span><span>首页</span></a>
+    <a href="#dashboard-section" data-sec="dashboard" title="选题创作"><span data-shell-icon="target" aria-hidden="true"></span><span>选题创作</span></a>
+    <a href="#create-section" data-sec="create" title="新建任务"><span data-shell-icon="plus" aria-hidden="true"></span><span>新建任务</span></a>
+    <a href="#tasks-section" data-sec="tasks" title="任务进度"><span data-shell-icon="list" aria-hidden="true"></span><span>任务进度</span></a>
+    <a href="#library-section" data-sec="library" title="内容库"><span data-shell-icon="folder" aria-hidden="true"></span><span>内容库</span></a>
+    <a href="#topics-section" data-sec="topics" title="选题库"><span data-shell-icon="star" aria-hidden="true"></span><span>选题库</span></a>
+    <a href="#results-section" data-sec="results" title="创作成果"><span data-shell-icon="doc" aria-hidden="true"></span><span>创作成果</span></a>
+    <button type="button" class="side-btn" data-sec="settings" id="sideSettings" title="连接设置" hidden><span data-shell-icon="plug" aria-hidden="true"></span><span>连接设置</span></button>
+    <a href="#system-settings-section" data-sec="system-settings" id="sideSystemSettings" title="系统设置" hidden><span data-shell-icon="settings" aria-hidden="true"></span><span>系统设置</span></a>
+  </nav>
+</aside>
+
+<div class="workspace">
+<header class="topbar">
+  <button id="toggleSidebar" type="button" class="ghost-btn" title="折叠导航栏" aria-label="折叠导航栏" aria-expanded="true"><span data-shell-icon="panel" aria-hidden="true"></span></button>
+  <nav class="system-settings-tabs" aria-label="管理页签">
+    <button id="toggleSettingsNav" type="button" class="ghost-btn" aria-controls="systemSettingsNav" aria-expanded="true" aria-label="收起设置导航"><span data-shell-icon="list" aria-hidden="true"></span></button>
+  </nav>
+  <nav class="app-tabs" id="appTabs" aria-label="打开的页面"></nav>
+  <div class="workspace-location">
+    <span class="workspace-brand">工作台</span>
+    <span class="crumb" id="crumb">首页</span>
+  </div>
+  <div class="runtime-bar">
+    <button type="button" class="live-chip" id="rtLive" title="账号自动同步：服务端每 10 分钟自动采集一次">
+      <i class="live-dot"></i><span id="rtLiveText">自动同步 · 读取中</span>
+    </button>
+    <span class="runtime-item ok" id="rtData" title="数据源与转写配置状态">● 数据 / 转写已配置</span>
+    <span class="runtime-item" id="rtEngine">⚙ <span id="rtEnginePrefix">本地执行引擎 · </span><span id="engineChip">自动执行已就绪</span></span>
+    <button type="button" class="ghost-btn" id="logoutBtn" hidden>退出</button>
+    <div class="theme-toggle" id="themeToggle">
+      <button type="button" data-theme="light" class="on" aria-label="浅色模式" title="浅色模式"><span data-shell-icon="sun" aria-hidden="true"></span></button>
+      <button type="button" data-theme="dark" aria-label="深色模式" title="深色模式"><span data-shell-icon="moon" aria-hidden="true"></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <section id="sec-home" class="section active" aria-labelledby="homeTitle">
+    <div class="home-launch">
+      <div class="home-launch-main">
+        <h1 id="homeTitle">下一条，拍什么？</h1>
+        <p>从已有素材找到切入点，写出能开拍的口播稿。</p>
+        <div class="home-launch-actions">
+          <a class="primary-btn" href="#dashboard-section">查看推荐选题 <span data-shell-icon="arrow" aria-hidden="true"></span></a>
+          <button class="ghost-btn" type="button" data-open-task="write_by_topic">我有主题，直接写稿</button>
+        </div>
+      </div>
+      <ol class="home-launch-stages" aria-label="创作步骤">
+        <li><a href="#library-section"><span data-shell-icon="folder" aria-hidden="true"></span><span><b>整理素材</b><small>查看作品、口播和评论</small></span><span data-shell-icon="arrow" aria-hidden="true"></span></a></li>
+        <li><a href="#dashboard-section"><span data-shell-icon="target" aria-hidden="true"></span><span><b>确定选题</b><small>核对账号适配度和参考依据</small></span><span data-shell-icon="arrow" aria-hidden="true"></span></a></li>
+        <li><a href="#results-section"><span data-shell-icon="doc" aria-hidden="true"></span><span><b>继续创作</b><small>打开成稿、复用分镜与拍摄建议</small></span><span data-shell-icon="arrow" aria-hidden="true"></span></a></li>
+      </ol>
+    </div>
+    <section class="home-toolbox" aria-labelledby="homeToolsTitle">
+      <div class="home-tools-head"><h2 id="homeToolsTitle">创作工具</h2><a class="home-link" href="#create-section">全部功能 <span data-shell-icon="arrow" aria-hidden="true"></span></a></div>
+      <div class="home-tool-list">
+        <button type="button" data-open-task="keyword_search"><span data-shell-icon="search" aria-hidden="true"></span><span><b>搜索素材</b><small>按关键词采集作品</small></span></button>
+        <button type="button" data-open-task="copy_analysis"><span data-shell-icon="doc" aria-hidden="true"></span><span><b>拆解文案</b><small>分析开头、结构和表达</small></span></button>
+        <button type="button" data-open-task="shot_analysis"><span data-shell-icon="board" aria-hidden="true"></span><span><b>分析分镜</b><small>从视频还原镜头节奏</small></span></button>
+        <button type="button" data-open-task="find_topic"><span data-shell-icon="target" aria-hidden="true"></span><span><b>一键生成选题</b><small>从本地素材提炼方向</small></span></button>
+        <button type="button" data-open-task="multi_extract"><span data-shell-icon="layers" aria-hidden="true"></span><span><b>批量导入素材</b><small>粘贴多个作品链接或表格</small></span></button>
+        <button type="button" data-open-task="video_comments"><span data-shell-icon="comment" aria-hidden="true"></span><span><b>采集视频评论</b><small>从评论里找观众关心的问题</small></span></button>
+        <button type="button" data-open-task="copy_rewrite"><span data-shell-icon="edit" aria-hidden="true"></span><span><b>改写文案</b><small>粘贴原稿，指定改写方向</small></span></button>
+        <a href="#review-section"><span data-shell-icon="list" aria-hidden="true"></span><span><b>发布复盘</b><small>记录发布数据，比较选题表现</small></span></a>
+      </div>
+    </section>
+
+    <div id="homeStatus" class="home-status" hidden><span id="homeStatusText" role="status"></span> <button type="button" class="ghost-btn" id="retryHomeLoad">重新读取</button></div>
+    <div id="homeBody">
+      <section class="home-card home-account" aria-label="当前抖音账号" id="homeAccount"><p class="home-empty">正在读取账号…</p></section>
+      <div class="home-grid">
+        <div class="home-main">
+          <section class="home-card home-topics" aria-labelledby="homeTopicsTitle">
+            <div class="home-card-head">
+              <div><h2 id="homeTopicsTitle">推荐选题</h2><p id="homeTopicBasis">正在读取选题依据…</p></div>
+              <div class="home-actions">
+                <button class="home-link" type="button" id="homeTopicProfile" data-home-account-settings data-home-tab="position" hidden>完善定位</button>
+                <button class="ghost-btn" type="button" id="homeRotate" disabled>换一批</button>
+              </div>
+            </div>
+            <div id="homeTopics" aria-live="polite"></div>
+          </section>
+          <section class="home-card home-analytics" aria-labelledby="homeAnalyticsTitle">
+            <div class="home-card-head"><div><h2 id="homeAnalyticsTitle">账号仪表盘</h2><p>当前账号的发布与互动表现</p></div></div>
+            <div id="homeMetrics" class="home-metrics"></div>
+            <div id="homeAnalytics"></div>
+            <p class="muted home-dash-link"><a class="ghost-btn" href="#dashboard-section/works">查看作品明细</a></p>
+          </section>
+        </div>
+        <aside class="home-rail" aria-label="成果与收藏">
+          <section class="home-card home-recent" aria-labelledby="homeRecentTitle">
+            <div class="home-card-head"><h2 id="homeRecentTitle">最近成稿</h2><a class="home-link" href="#results-section">全部成果</a></div>
+            <div id="homeRecent"></div>
+          </section>
+          <section class="home-card home-interests" aria-labelledby="homeInterestTitle">
+            <div class="home-card-head"><h2 id="homeInterestTitle">收藏与关注</h2></div>
+            <div id="homeInterests"></div>
+          </section>
+          <section class="home-card home-assistant" aria-labelledby="homeAssistantTitle">
+            <div class="home-assistant-icon" id="homeAssistantIcon" aria-hidden="true"></div>
+            <div><h2 id="homeAssistantTitle">AI 助手</h2><p>查看工作台任务接口与连接状态。</p></div>
+            <button class="ghost-btn" type="button" id="homeAssistant">查看接入状态</button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-dashboard" class="section">
+    <div class="page-head">
+      <div><h1>选题创作</h1>
+        <p class="subtitle">选题、参考素材和写稿入口都在这里。</p></div>
+      <div class="home-actions">
+        <a class="primary-btn" href="#create-section/find_topic">一键生成选题</a>
+      </div>
+    </div>
+
+    <div class="dash-tendency" id="dashTendency" hidden></div>
+
+    <div class="subtabs dash-tabs" id="dashTabs">
+      <button data-dtab="topics" class="on">推荐选题</button>
+      <button data-dtab="perf">素材表现</button>
+      <button data-dtab="works">作品明细</button>
+    </div>
+
+    <div id="dashPaneTopics" class="dash-pane">
+      <div class="panel">
+        <details class="dash-config">
+          <summary>调整推荐条件</summary>
+          <div class="dash-config-body">
+            <div class="dash-config-grid">
+              <div class="field"><label for="dashProfileSel">我的账号资料</label>
+                <select id="dashProfileSel"><option value="0">读取中…</option></select></div>
+              <div class="field"><label for="dashScopeSel">产品范围</label>
+                <select id="dashScopeSel">
+                  <option value="none">只围绕账号</option>
+                  <option value="all">全部已保存产品</option>
+                </select></div>
+            </div>
+            <div class="field"><label for="dashNeed">这次想解决什么问题？（选填）</label>
+              <textarea id="dashNeed" rows="3" placeholder="例如：最近想多做创业避坑内容，希望能自然衔接咨询，但不承诺收益。"></textarea></div>
+            <div class="panel-actions">
+              <button class="primary-btn" id="btnDashRecommend" type="button">应用推荐条件</button>
+            </div>
+          </div>
+          <div class="dash-scope">
+            <div class="dash-scope-head">当前配置可用范围</div>
+            <p class="dash-scope-line" id="dashScopeLine">读取中…</p>
+            <div class="dash-scope-chips" id="dashScopeChips"></div>
+          </div>
+
+          <details class="dash-read">
+            <summary>本次读取范围</summary>
+            <div class="dash-read-body" id="dashReadBody">
+              <p class="muted">读取中…</p>
+            </div>
+          </details>
+
+          <details class="dash-rules">
+            <summary>查看评分规则</summary>
+            <div class="dash-rules-body">
+              <p>同一份运营资料和要求使用同一规则：定位契合 35 分、受众匹配 25 分、运营目标 20 分、来源依据 10 分、执行条件 10 分，共 100 分。</p>
+              <p>各项理由可在选题详情查看。收藏推荐按账号方向、受众和素材依据评分，分数不代表爆款或成交概率。</p>
+            </div>
+          </details>
+        </details>
+        <div class="dash-saved" id="dashSaved">
+          <div class="dash-saved-text">
+            <b>推荐选题</b>
+            <p id="dashSavedDesc">在选题详情中可保存到选题库。</p>
+          </div>
+          <div class="dash-saved-actions">
+            <button type="button" class="ghost-btn" id="btnDashSaved">查看已保存选题</button>
+            <button type="button" class="ghost-btn" id="btnDashAi">AI 生成选题</button>
+            <button type="button" class="ghost-btn" id="btnDashCheck">刷新推荐选题</button>
+            <button type="button" class="ghost-btn" id="btnDashProgress">查看任务进度</button>
+          </div>
+        </div>
+
+        <p id="dashTopicSource" class="muted" hidden>本次素材来自收藏。 <a class="link-btn" href="#dashboard-section">切回常规推荐</a></p>
+        <div class="dash-topics-head">
+          <h2 id="dashRecommendationTitle">本次推荐选题</h2>
+          <span class="muted" id="dashTopicsMeta" role="status"></span>
+        </div>
+        <div id="dashTopics" class="topic-grid" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div id="dashPanePerf" class="dash-pane" hidden>
+
+        <p id="homeDashStatus" class="muted" role="status"></p>
+        <div id="homeDashData" hidden>
+<p class="muted" id="dashSub"></p>
+<div class="kpi-row" id="kpiRow"></div>
+<div class="metric-tabs" id="metricTabs"></div>
+<div class="panel">
+<div class="panel-head"><h2 id="topHeading">播放量 · Top 5</h2></div>
+<p class="muted" id="topDesc">按已提供数据降序排列，点击作品查看原始记录。</p>
+<div class="top5" id="top5Grid"></div><p class="muted play-estimate-note" id="topPlayNote" hidden></p>
+</div>
+
+<div class="dash-grid">
+<div class="panel">
+<div class="panel-head"><h2 id="chartHeading">每条作品的播放（按发布时间）</h2></div>
+<p class="muted" id="chartDesc">从最早到最新，按发布时间排列。</p>
+<div class="chart" id="dashChart"></div>
+<p class="muted chart-note" id="chartNote"></p>
+</div>
+<div class="panel">
+<div class="panel-head"><h2 id="hitHeading">爆款 · 0 条</h2></div>
+<p class="muted" id="hitDesc">播放达到中位数 3 倍以上。</p>
+<div id="hitList" class="rank-list"></div>
+</div>
+</div>
+
+<div class="dash-grid">
+<div class="panel"><div class="panel-head"><h2 id="collectLeadTitle">收藏最多</h2></div>
+<p class="muted" id="collectLeadDesc">收藏数越高，说明作品越值得留着以后看。</p>
+<div id="collectLeaders" class="rank-list"></div></div>
+<div class="panel"><div class="panel-head"><h2 id="likeLeadTitle">点赞最多</h2></div>
+<p class="muted" id="likeLeadDesc">点赞数越高，说明看过的人越愿意表态。</p>
+<div id="likeLeaders" class="rank-list"></div></div>
+</div>
+<div class="panel" id="dashHotPanel" style="margin-top:14px">
+<div class="panel-head"><h2>抖音实时热搜</h2>
+<span class="muted" id="dashHotAt"></span></div>
+<p class="muted" id="dashHotNote">从 douyin.com/hot 同步的当前榜单，用于判断今天能蹭什么话题。</p>
+<div class="hot-list" id="dashHotList"></div>
+<div class="panel-actions">
+<button class="ghost-btn" id="btnSyncHot">同步热搜</button>
+</div>
+</div>
+<p class="muted" id="dashNote"></p>
+      </div>
+    </div>
+    <div id="dashPaneWorks" class="dash-pane" hidden>
+      <section id="dashWorks" class="panel dash-pane-works" aria-labelledby="dashWorksTitle">
+        <div class="panel-head"><h2 id="dashWorksTitle">作品明细</h2>
+          <div class="home-actions">
+            <button type="button" class="ghost-btn" id="btnExportXlsx">导出 CSV</button>
+            <button type="button" class="ghost-btn" id="btnExportCsv">导出 JSON</button>
+          </div>
+        </div>
+        <p id="dashWorksStatus" class="muted" role="status"></p>
+        <div id="dashWorksTable"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="sec-profile" class="section">
+    <div class="page-head">
+      <div><h1>运营资料</h1>
+        <p class="subtitle">三步建好：绑定抖音号，让 AI 帮你理清定位，有产品时再补产品。
+          之后的分析、改写和复盘都按这份资料来。</p></div>
+      <button class="ghost-btn" id="btnNewProfile">新增账号资料</button>
+    </div>
+
+    <div class="profile-fixed">
+    <div class="profile-bar">
+      <div class="profile-overview">
+        <div class="profile-overview-heading">
+          <label class="profile-select-label" for="profileSelect">当前资料</label>
+          <select id="profileSelect"></select>
+          <strong id="profileDialogAccount" class="profile-dialog-account"></strong>
+          <span id="profileVersionLine" class="profile-version" hidden></span>
+        </div>
+        <dl class="profile-meta">
+          <div><dt>资料更新</dt><dd id="profileUpdated">—</dd></div>
+          <div><dt>抖音同步</dt><dd id="profileSynced">—</dd></div>
+        </dl>
+      </div>
+      <div class="profile-actions">
+        <button type="button" class="ghost-btn" id="btnReloadProfile"><span data-shell-icon="refresh" aria-hidden="true"></span>重新读取</button>
+        <button type="button" class="ghost-btn" id="btnReviewAccount"><span data-shell-icon="chart" aria-hidden="true"></span>账号复盘</button>
+      </div>
+    </div>
+
+    <div class="subtabs" id="profileTabs">
+      <button data-ptab="bind" class="on">抖音账号</button>
+      <button data-ptab="position">账号定位</button>
+      <button data-ptab="biz">产品与依据（选填）</button>
+    </div>
+    </div>
+
+    <div id="profileScroll" tabindex="0" role="region" aria-label="账号与运营资料正文">
+    <div id="paneBind">
+      <div class="panel live-panel" id="pfLivePanel">
+        <div class="live-head">
+          <div class="live-avatar" id="pfAvatar"><span>抖音</span></div>
+          <div class="live-meta">
+            <div class="live-title">
+              <h2 id="pfLiveName">还没有绑定抖音号</h2>
+              <span class="live-badge off" id="pfLiveBadge">未同步</span>
+            </div>
+            <div class="muted" id="pfLiveSub">填好下面的主页链接，点「绑定并同步」，粉丝、获赞、作品都从这里实时读取。</div>
+            <div class="live-sig" id="pfLiveSig"></div>
+          </div>
+          <div class="live-actions">
+            <button type="button" class="primary-btn" id="btnSyncAccount">打开抖音并同步</button>
+            <button type="button" class="ghost-btn" id="pfLogout" hidden>退出抖音登录</button>
+            <div class="muted live-msg" id="pfSyncMsg" role="status"></div>
+          </div>
+        </div>
+        <div class="live-stats" id="pfLiveStats"></div>
+        <div class="live-trend" id="pfLiveTrend"></div>
+      </div>
+
+      <details class="position-manual" id="profileBasicsDetails">
+        <summary><span>同步个人信息</span><span class="muted">资料名称与主页链接</span></summary>
+        <div class="position-manual-body">
+          <div class="field">
+            <label for="pfName">资料名称</label>
+            <input id="pfName" placeholder="例如：tindalos">
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="pfHome">抖音主页链接</label>
+            <input id="pfHome" placeholder="https://www.douyin.com/user/MS4wLjABAAAANpGO0uHHdYvtkesU5Zw-H1WYGJ1c_b0Uym6n61z11RhMmKqJHsYc7UTOKiZ5kDjG">
+          </div>
+          <p class="muted" style="margin-top:8px">可粘贴抖音 App 的分享文字，保存时会提取主页链接。</p>
+          <div class="panel-actions">
+            <button type="button" class="ghost-btn" id="btnDeleteProfile">删除运营资料</button>
+            <button type="button" class="primary-btn" id="btnSaveProfile">保存运营资料</button>
+          </div>
+          <div class="muted" id="profileMsg" style="margin-top:10px" role="status"></div>
+        </div>
+      </details>
+
+    </div>
+
+    <div id="panePosition" style="display:none">
+      <section class="panel position-chat" id="positionChat" aria-labelledby="positionChatTitle">
+        <header class="position-chat-header">
+          <div><h2 id="positionChatTitle">用对话梳理账号定位</h2><p>对话结束后自动更新运营资料。</p></div>
+          <details class="howto" id="profileFeatureIntro">
+            <summary class="ghost-btn profile-intro-toggle">功能介绍</summary>
+            <div class="howto-body">
+              <p>可以先说你想拍什么、给谁看、想用什么方式表达。方向还不明确时，AI 会追问一个具体问题，帮你把想法梳理成定位草案。</p>
+              <p>整理好的定位会自动写入运营资料，供选题、搜索和写稿参考。你也可以手动调整已填内容。</p>
+            </div>
+          </details>
+        </header>
+        <div id="positionDialogue" class="position-dialogue" tabindex="0" role="region" aria-label="定位对话和推荐回答">
+          <div id="positionConversation" class="position-conversation" role="log" aria-live="polite" aria-label="定位对话"></div>
+          <div id="positionStarters" class="position-starters" role="group" aria-label="推荐回答" hidden></div>
+        </div>
+        <form id="positionForm" class="position-compose">
+          <label class="position-sr" for="positionInput">告诉 AI 你的创作方向</label>
+          <textarea id="positionInput" rows="3" maxlength="2000" required placeholder="也可以输入自己的方向或目标…"></textarea>
+          <div class="position-compose-actions"><span>可输入 2,000 字</span><button type="submit" class="primary-btn" id="positionSend">发送 <span data-shell-icon="arrow" aria-hidden="true"></span></button></div>
+        </form>
+        <p id="positionStatus" class="muted position-status" role="status"></p>
+      </section>
+
+      <details class="position-manual" id="qaDetails"><summary><span>手动编辑运营资料</span><span class="muted">方向标签、问答与定位草案</span></summary>
+        <div class="position-manual-body">
+          <section class="position-tags" aria-labelledby="positionTagsTitle">
+            <h3 id="positionTagsTitle">账号方向标签</h3>
+            <p class="muted">首页和选题推荐会使用这些标签。采用新建议前，可以先查看 AI 给出的依据。</p>
+            <div id="positionTagsList"></div>
+            <form id="positionTagAIForm" class="position-tag-ai" hidden>
+              <label for="positionTagIntent">最近想做的方向（选填）</label>
+              <div class="position-tag-ai-input">
+                <textarea id="positionTagIntent" rows="2" maxlength="500" placeholder="例如：想讲小店售后实操，穿搭先不做了"></textarea>
+                <button type="submit" class="primary-btn" id="positionTagAIGenerate">AI 分析方向</button>
+              </div>
+            </form>
+            <div id="positionTagAIResults" class="position-tag-results" hidden></div>
+            <p id="positionTagsStatus" class="muted" role="status"></p>
+          </section>
+          <div class="subtabs" id="qaSteps"></div>
+          <div class="qa-grid" id="qaFields"></div>
+          <div style="display:flex;gap:8px;margin-top:14px;align-items:center">
+            <button class="ghost-btn" id="btnQaPrev">上一步</button>
+            <button class="ghost-btn" id="btnQaNext">下一步</button>
+            <span style="flex:1"></span>
+            <button class="primary-btn" id="btnMakeDraft">整理为定位草案</button>
+          </div>
+
+          <div class="position-manual-draft">
+            <h3>定位草案</h3>
+            <p class="muted">定位对话会自动回填，手动调整后可保存修改。</p>
+            <div class="qa-grid" id="draftFields"></div>
+            <button type="button" class="primary-btn" id="positionManualSave">保存运营资料</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div id="paneBiz" style="display:none">
+      <div class="panel">
+        <div class="field"><label>目前有产品或服务吗</label>
+          <select id="pfHasProduct">
+            <option>暂时只做内容</option>
+            <option>有自有产品</option>
+            <option>接咨询 / 服务</option>
+            <option>带货 / 分销</option>
+          </select></div>
+        <div class="field" style="margin-top:14px"><label>产品名与卖点（选填）</label>
+          <textarea id="pfProduct" rows="3" placeholder="产品名、目标用户、能解决什么问题；只做内容可留空。"></textarea></div>
+        <p class="muted" style="margin-top:10px">只做内容也可以，商业问答不用强填。填写后会作为改写时的"可结合产品"依据。</p>
+        <div class="panel-actions">
+          <button class="primary-btn" id="btnSaveBiz">保存产品资料</button></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head"><h2>产品库</h2></div>
+        <p class="muted">一个产品一条。填了产品后，选题创作的「产品范围」可以指定只按某个产品匹配选题。</p>
+        <div id="productList" style="margin:14px 0"></div>
+        <div class="dash-config-grid">
+          <div class="field"><label for="productName">产品名</label>
+            <input id="productName" placeholder="例如：通勤外套"></div>
+          <div class="field"><label for="productDetail">卖点与目标用户（选填）</label>
+            <input id="productDetail" placeholder="例如：轻薄不臃肿，北方通勤人群"></div>
+        </div>
+        <button class="primary-btn" id="btnSaveProduct2" style="margin-top:12px">添加产品</button>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section id="sec-create" class="section">
+    <div id="createHome">
+      <div class="page-head">
+        <div><h1>新建任务</h1><p class="subtitle">选择想做的事情，开始处理素材或创作。</p></div>
+        <button class="link-btn" id="btnSettings" hidden><span class="sliders"></span>连接设置</button>
+      </div>
+      <div class="quick-strip" id="createQuick"></div>
+      <div class="create-shortcuts">
+        <a class="create-shortcut" href="#review-section"><span data-shell-icon="chart" aria-hidden="true"></span><span><b>发布复盘</b><small>记录发布数据，查看选题表现</small></span></a>
+      </div>
+      <div class="toolbar">
+        <div class="tabs" id="tabs"></div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" class="ico"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索功能，例如：低粉、改写" autocomplete="off">
+        </label>
+      </div>
+      <div id="cardGroups"></div>
+      <div class="footnote" id="createFoot"></div>
+    </div>
+    <div id="taskPage" style="display:none"></div>
+  </section>
+
+  <section id="sec-tasks" class="section">
+    <div class="page-head"><div><h1>任务进度 <span class="count-badge" id="runCount">0</span></h1>
+      <p class="subtitle" id="runSummary" role="status">正在读取任务进度…</p></div>
+      <button class="ghost-btn" id="btnRefreshRuns">刷新</button></div>
+    <div class="job-tabs" id="jobTabs">
+      <button data-jtab="all" class="on">全部 0</button>
+      <button data-jtab="running">进行中 0</button>
+      <button data-jtab="need">需要处理 0</button>
+      <button data-jtab="done">已完成 0</button>
+    </div>
+    <div class="job-tools">
+      <input id="jobSearch" type="search" placeholder="搜索任务、批次或失败原因" aria-label="搜索任务、批次或失败原因" autocomplete="off">
+      <button type="button" class="ghost-btn" id="jobSearchClear" hidden>清除</button>
+    </div>
+    <div id="jobList" class="job-list"></div>
+  </section>
+
+  <section id="sec-library" class="section">
+    <div id="libraryList">
+      <div class="page-head"><div>
+        <h1>内容库 <span class="count-badge" id="libCount">0</span></h1>
+        <p class="subtitle">在这里看封面、口播全文、分镜和 AI 报告，也可下载原始文件。</p></div>
+        <div class="head-actions">
+          <button class="ghost-btn" id="btnRefreshPreview">刷新预览</button>
+          <button class="ghost-btn" id="btnOpenContentFolder">打开本地内容文件夹</button>
+          <button class="primary-btn" data-open-task="multi_extract">导入数据</button></div></div>
+      <div class="lib-tabs" id="libTabs">
+        <button data-libtab="batch" class="on">素材批次</button>
+        <button data-libtab="ai">AI 成果</button>
+        <button data-libtab="tasks">任务成果</button>
+      </div>
+      <p class="muted lib-hint">采集素材和 AI 成果分别保存；分析、改写、视频拆解完成后，均可在这里继续查看。</p>
+
+      <div id="libBatchPane">
+        <div class="panel hot-panel" id="libHotPanel">
+          <div class="panel-head"><h2>今日热点总览</h2><span class="muted" id="hotSource"></span></div>
+          <p class="muted" id="hotNote">每类取最近一次已采集的榜单，只读已保存的数据，不会自动采集。</p>
+          <div class="hot-grid" id="hotGrid"></div>
+        </div>
+
+        <div class="batch-toolbar lib-toolbar">
+          <div class="seg lib-scope" id="libScope">
+            <button class="on" data-scope="all">全部</button>
+            <button data-scope="benchmark">采集数据</button>
+            <button data-scope="self">当前账号内容</button>
+          </div>
+          <label class="search"><svg viewBox="0 0 24 24" class="ico"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+            <input id="batchSearch" type="search" placeholder="搜索批次名称或作品标题" autocomplete="off"></label>
+          <select id="batchTypeFilter"><option value="">全部类型</option></select>
+          <span class="muted" id="batchFilterCount"></span>
+          <button class="ghost-btn danger-btn" id="btnDeleteSelected" type="button">选择删除</button>
+          <button class="ghost-btn" id="btnCancelLibraryDelete" type="button" hidden>取消选择</button>
+          <details class="more-menu" id="libraryMore">
+        <summary class="ghost-btn">更多</summary>
+        <div class="more-menu-body">
+          <button class="ghost-btn danger-btn" id="btnClearAccount">清空当前账号数据</button>
+          <p class="muted">只清除当前账号在本地保存的作品与批次，不影响抖音账号本身。</p>
+        </div>
+      </details>
+        </div>
+        <div id="batchGrid" class="batch-grid"></div>
+        <p class="lib-page-more"><button id="libLoadMore" type="button" class="ghost-btn" hidden>加载更多批次</button></p>
+      </div>
+
+      <div id="libAiPane" style="display:none">
+        <div class="panel"><div class="panel-head"><h2>AI 成果</h2>
+          <span class="muted">分析、改写、视频拆解结果</span></div>
+          <div id="libAiList"></div></div>
+      </div>
+      <div id="libTaskPane" style="display:none">
+        <div class="panel"><div class="panel-head"><h2>已保存的成果</h2></div>
+          <div id="libTaskList" aria-live="polite"></div>
+          <p class="lib-page-more"><button id="libTaskMore" type="button" class="ghost-btn" hidden>加载更多任务</button></p>
+        </div>
+      </div>
+      <div class="stat-row" id="libraryStats" style="display:none"></div>
+    </div>
+
+    <div id="libraryBatch" style="display:none">
+      <div class="batch-bar">
+        <button class="link-btn" id="btnBackLibrary">← 返回内容库</button>
+        <button class="link-btn" id="btnBackSource">返回来源页面</button>
+        <span class="muted" id="batchCrumb"></span>
+      </div>
+
+      <div class="panel batch-results">
+        <div class="br-head">
+          <div class="br-heading">
+            <h1 id="batchTitle">批次</h1>
+            <p id="batchNote" class="br-meta" hidden></p>
+          </div>
+          <div class="br-actions">
+            <button class="ghost-btn" id="btnOpenFolder">打开本地文件夹</button>
+            <button type="button" class="ghost-btn" id="btnSaveTopicBatch" hidden>收藏整批</button>
+            <button type="button" class="ghost-btn" id="btnStoryboardExport" hidden>导出分镜 JSON</button>
+            <button class="ghost-btn" id="btnBatchRefill">补提口播</button>
+            <button class="primary-btn" id="btnZoomOverview">放大概览</button>
+          </div>
+        </div>
+        <div class="br-files">
+          <button type="button" class="file-chip" id="btnExportBatchXlsx">下载样本表</button>
+          <button type="button" class="file-chip" id="batchHotResultLink" hidden>查看榜单采集状态</button>
+          <span class="muted" id="batchOtherFiles"></span>
+        </div>
+        <details class="shot-attachments" id="shotAttachments" hidden>
+          <summary id="shotAttachmentsTitle">其他文件</summary>
+          <div class="shot-attachment-list" id="shotAttachmentList"></div>
+        </details>
+        <div class="batch-account" id="batchAccount"></div>
+        <p class="br-description" id="batchDescription" hidden></p>
+        <div id="shotBatchTabs"></div>
+      </div>
+
+      <div id="standardBatchTabs">
+        <div class="batch-inner-tabs" id="batchTabBar">
+          <div class="subtabs" id="batchSubtabs">
+            <button data-bsub="overview" class="on">概览</button>
+            <button data-bsub="works">作品</button>
+            <button data-bsub="reports">报告与成果</button>
+          </div>
+          <p class="muted" id="shotBatchTabNote" hidden>查看当前已保存批次。切换标签或点开镜头不会重新采集。</p>
+        </div>
+      </div>
+
+      <div id="batchOverview">
+        <div id="rankHeadPanel" class="batch-overview-head">
+          <div>
+            <h2 id="rankTitle">批次概览</h2>
+            <p class="muted" id="rankMeta"></p>
+          </div>
+          <div class="head-actions">
+            <button class="ghost-btn" id="btnCompactRead">紧凑阅读</button>
+            <button class="ghost-btn" id="btnFilterBatch">筛选本批作品</button>
+            <button class="ghost-btn" id="btnRefreshBatch">刷新数据</button>
+          </div>
+        </div>
+        <div class="type-chips" id="typeChips"></div>
+        <div class="kpi-row" id="batchKpis"></div>
+        <section class="panel" id="savedBoardRanking" hidden></section>
+        <div class="metric-tabs" id="batchMetricTabs"></div>
+        <div class="batch-date-filter">
+          <span id="batchDateLabel">发布时间</span>
+          <div class="metric-tabs" id="batchDateTabs" role="group" aria-labelledby="batchDateLabel">
+            <button type="button" data-days="0" class="on" aria-pressed="true">全部</button>
+            <button type="button" data-days="365" aria-pressed="false">一年内</button>
+            <button type="button" data-days="30" aria-pressed="false">一个月内</button>
+            <button type="button" data-days="7" aria-pressed="false">一个星期内</button>
+          </div>
+        </div>
+        <div class="panel" id="rankTablePanel" style="display:none">
+          <div class="rank-table" id="rankTable"></div>
+          <div class="rank-foot"><button class="ghost-btn" id="btnRankMore">查看当前全部</button>
+            <span class="muted" id="rankCount"></span></div>
+        </div>
+        <div class="panel"><div class="panel-head"><h2 id="batchTopHeading">播放量 · Top 5</h2></div>
+          <p class="muted" id="batchTopDesc"></p><div class="top5" id="batchTop5"></div>
+          <p class="muted play-estimate-note" id="batchTopPlayNote" hidden></p></div>
+        <div class="dash-grid batch-performance-grid">
+          <div class="panel"><div class="panel-head"><h2 id="batchDistHeading">作品表现</h2></div>
+            <p class="muted" id="batchDistDesc"></p><div id="batchDist"></div></div>
+          <div class="panel"><div class="panel-head"><h2 id="batchHitHeading">爆款 · 0 条</h2></div>
+            <p class="muted" id="batchHitDesc"></p><div id="batchHits" class="rank-list"></div></div>
+        </div>
+        <div class="dash-grid batch-leaders-grid">
+          <div class="panel"><div class="panel-head"><h2 id="batchCollectTitle">收藏最多</h2></div>
+            <p class="muted" id="batchCollectDesc">收藏数越高，说明作品越值得留着以后看。</p>
+            <div id="batchCollect" class="rank-list"></div></div>
+          <div class="panel"><div class="panel-head"><h2 id="batchLikeTitle">点赞最多</h2></div>
+            <p class="muted" id="batchLikeDesc">点赞数越高，说明看过的人越愿意表态。</p>
+            <div id="batchLike" class="rank-list"></div></div>
+        </div>
+        <details class="batch-method">
+          <summary>统计口径与样本覆盖</summary>
+          <div class="howto-body" id="rankFormula"></div>
+          <div class="footnote" id="batchFoot"></div>
+        </details>
+
+        <div class="panel" id="insightPanel" style="display:none">
+          <div class="panel-head">
+            <div><div class="eyebrow">AI 要点</div><h2>榜单解读</h2></div>
+            <button class="ghost-btn" id="btnReadInsight">阅读完整 AI 报告</button>
+          </div>
+          <p class="muted" id="insightMeta"></p>
+          <div class="insight-cards" id="insightCards"></div>
+          <form id="batchInsightForm"></form>
+          <div class="insight-rerun">
+            <div>
+              <strong>重新解读这批榜单</strong>
+              <p class="muted">把热点归成内容主题，判断适合回应的问题和需要先核实的事实。
+                只读已保存记录，不重新采集、不转写、不补口播。</p>
+            </div>
+            <button class="primary-btn" id="btnRerunInsight">AI 解读这批榜单</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="batchShots" style="display:none"></div>
+      <div id="batchMusicChart" style="display:none"></div>
+
+      <div id="batchWorks" style="display:none"><div class="panel">
+        <div class="panel-head"><h2>作品</h2>
+          <div class="head-actions"><span class="muted">点击标题查看作品详情</span>
+            <button class="ghost-btn" id="btnBatchAi">AI 分析与改写</button></div></div>
+        <p class="batch-work-coverage" id="batchWorkCoverage" hidden></p>
+        <div class="batch-works-filters">
+          <label for="batchWorkSearch">筛选作品</label>
+          <input id="batchWorkSearch" type="search" placeholder="片名、话题或口播">
+          <select id="batchWorkType" aria-label="作品类型"><option value="">全部类型</option><option value="video">视频</option><option value="image">图文</option></select>
+          <select id="batchWorkStatus" aria-label="资料状态">
+            <option value="">全部状态</option>
+            <option value="plays">缺实采播放量</option>
+            <option value="transcript">缺口播</option>
+            <option value="breakdown" hidden>缺逐条拆解</option>
+          </select>
+          <span class="muted" id="batchFilterNote" role="status"></span>
+        </div><div id="postsTable"></div>
+
+      </div></div>
+
+      <div id="batchReports" style="display:none"><div class="panel">
+        <div class="panel-head"><h2>报告与成果</h2></div><div id="commentsTable"></div></div></div>
+
+      <div id="batchAI" style="display:none">
+        <div class="eyebrow">AI WORKSPACE</div>
+        <div class="page-head"><div><h1>AI 分析与改写</h1>
+          <p class="subtitle">仅处理你已选中的记录；已有有效口播会优先复用。运行记录留在任务进度。</p></div>
+          <span class="engine-chip">自动执行已就绪</span></div>
+        <div class="panel">
+          <div class="panel-head"><h2>处理方式</h2><button class="link-btn" id="btnBackOverview">← 查看或调整所选记录</button></div>
+          <div class="method-tabs" id="aiMethods"></div>
+          <p class="muted" id="aiMethodDesc"></p>
+          <p class="muted">▶ 已选择 <b id="aiSelectedCount">0</b> 条记录</p>
+          <div id="aiCopyOptions" class="copy-batch-options">
+          <div class="field"><label for="aiSaveVideo">缺少口播时</label>
+            <select id="aiSaveVideo"><option value="no">自动补提口播</option><option value="yes">补提口播并保存视频</option></select></div>
+          <div class="field"><label for="aiTranscribeWorkers">补提口播并发数（1–10）</label>
+            <input type="number" id="aiTranscribeWorkers" min="1" max="10" step="1" value="10"></div>
+          <div class="field"><label for="aiRequirements">补充要求（选填）</label>
+            <textarea id="aiRequirements" rows="3" placeholder="受众 / 账号定位：…；分析目标：…；重点关注：…"></textarea></div>
+          <div class="field"><label for="aiProfile">使用运营资料</label><select id="aiProfile">
+            <option value="none">不使用运营资料</option><option value="position">使用当前账号定位</option><option value="product">使用当前账号定位与产品</option></select></div>
+          <div class="check-list">
+            <label><input type="checkbox" id="aiWithComments" checked> 参考作品评论（每条作品最多 20 条）</label>
+            <label><input type="checkbox" id="aiRefreshComments"> 分析或改写前更新评论样本</label>
+            <label><input type="checkbox" id="aiNewVersion"> 生成新版本，保留之前的报告</label></div>
+          <p class="muted">输入相同时优先复用已有结果。报告可在对应作品的「完整报告」查看。</p></div>
+          <p class="muted" id="aiSubmitStatus" role="status"></p>
+          <div style="display:flex;justify-content:flex-end;margin-top:16px">
+            <button class="primary-btn" id="btnStartAI">开始分析</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-results" class="section">
+    <div class="page-head">
+      <div><h1>创作成果</h1><p class="subtitle">查看已保存的文案、分析报告与分镜建议。</p></div>
+      <a class="ghost-btn" href="#create-section">新建任务 <span data-shell-icon="arrow" aria-hidden="true"></span></a>
+    </div>
+    <div class="results-workspace">
+      <section class="panel results-history" aria-labelledby="resultHistoryTitle">
+        <div class="panel-head results-history-head">
+          <h2 id="resultHistoryTitle">历史报告</h2>
+          <span class="muted" id="resultCount"></span>
+          <button type="button" class="ghost-btn" id="resultBatchDelete" aria-controls="resultBatchTools" aria-expanded="false" disabled>批量删除</button>
+        </div>
+        <div id="resultBatchTools" class="result-batch-tools" hidden>
+          <span id="resultPickedCount" class="muted" role="status"></span>
+          <button type="button" class="ghost-btn" id="resultSelectAll">全选（含历史版本）</button>
+          <button type="button" class="danger-btn" id="resultDeletePicked">删除所选</button>
+        </div>
+        <div id="reportsTable" class="result-list" aria-label="请选择报告"></div>
+      </section>
+      <section class="panel results-preview" aria-labelledby="resultPreviewTitle">
+        <div class="panel-head"><h2 id="resultPreviewTitle">报告预览</h2></div>
+        <div class="file-row" id="reportFileBar"></div>
+        <div class="report-tabs" id="reportTabs"></div>
+        <div id="reportReader" class="report-reader"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="sec-review" class="section review-section">
+    <div class="review-head">
+      <div>
+        <h1>发布复盘</h1>
+        <p class="subtitle">把每次发布记下来，按选题看持续表现。账号粉丝与作品数据仍由首页的「账号与运营资料」自动同步。</p>
+      </div>
+      <div class="review-head-actions">
+        <button type="button" class="ghost-btn" id="btnToggleReviewImport">导入 CSV</button>
+        <button class="primary-btn" data-open-task="self_review">生成复盘</button>
+      </div>
+    </div>
+    <div class="review-kpis" id="reviewStats" aria-live="polite"></div>
+    <div class="review-layout">
+      <div class="review-main">
+        <div class="panel review-insight" id="reviewInsight" hidden>
+          <div class="review-insight-copy">
+            <span class="review-kicker">本期判断</span>
+            <p id="reviewSummary"></p>
+          </div>
+          <ul class="review-advice" id="reviewAdvice"></ul>
+        </div>
+        <div class="panel review-trend-panel" id="reviewTrendPanel" hidden>
+          <div class="panel-head"><h2>播放趋势</h2><span class="review-muted" id="reviewTrendMeta"></span></div>
+          <div class="review-trend" id="reviewTrend" role="img" aria-label="按发布日期汇总的播放量趋势"></div>
+        </div>
+        <div class="panel review-records" id="reviewRecordsPanel">
+          <div class="panel-head">
+            <h2>发布记录 <span class="review-count" id="reviewCount"></span></h2>
+            <div class="review-tools">
+              <label class="review-search"><span class="review-sr">搜索作品或分组</span>
+                <input id="reviewSearch" type="search" placeholder="搜索作品 / 分组" autocomplete="off">
+              </label>
+              <select id="reviewTopicFilter" aria-label="按选题分组筛选"></select>
+            </div>
+          </div>
+          <div id="reviewTable" aria-live="polite"></div>
+        </div>
+      </div>
+      <aside class="review-side">
+        <div class="panel review-form-panel">
+          <div class="panel-head"><h2>记录一条发布</h2><button type="button" class="review-example" id="btnReviewExample">填入示例</button></div>
+          <form class="review-form" id="reviewForm" novalidate>
+            <label class="review-field"><span>发布日期</span><input name="publish_date" type="date"></label>
+            <label class="review-field"><span>作品标题</span><input name="title" placeholder="例如：这条视频为什么能爆" autocomplete="off"></label>
+            <label class="review-field"><span>选题分组</span><input name="topic_tag" placeholder="例如：选题方法" autocomplete="off"></label>
+            <div class="review-metric-grid">
+              <label class="review-field"><span>播放</span><input name="plays" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+              <label class="review-field"><span>点赞</span><input name="likes" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+              <label class="review-field"><span>评论</span><input name="comments" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+              <label class="review-field"><span>收藏</span><input name="collects" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+              <label class="review-field"><span>分享</span><input name="shares" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+              <label class="review-field"><span>涨粉</span><input name="follows" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+            </div>
+            <p class="review-form-error" id="reviewFormError" role="alert" hidden></p>
+            <button type="button" class="primary-btn review-submit" id="btnAddReview">保存记录</button>
+          </form>
+          <details class="review-import" id="reviewImportBox">
+            <summary>批量导入 CSV</summary>
+            <p class="review-muted">列顺序：标题、发布时间、播放、点赞、评论、收藏、涨粉。也可以直接选择 CSV 文件。</p>
+            <input type="file" id="reviewCsvFile" accept=".csv,text/csv" aria-label="选择 CSV 文件">
+            <textarea id="reviewCsv" rows="4" aria-label="批量导入 CSV 内容" placeholder="标题,发布时间,播放,点赞,评论,收藏,涨粉&#10;示例作品,2026-11-01,12000,860,42,310,25"></textarea>
+            <button type="button" class="ghost-btn" id="btnImportReview">导入 CSV</button>
+          </details>
+        </div>
+        <div class="panel review-topics-panel">
+          <div class="panel-head"><h2>选题表现</h2><span class="review-muted">按平均互动</span></div>
+          <div id="reviewTopics"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="sec-topics" class="section">
+    <div class="page-head"><div><h1>选题库</h1><p class="subtitle">把值得参考的作品、批次和选题留在这里。</p></div>
+      <div class="topic-library-actions"><button type="button" class="ghost-btn" id="topicLibraryRefresh">刷新</button>
+        <a class="primary-btn" id="topicLibraryRecommend" href="#dashboard-section/favorites">从收藏找选题</a></div></div>
+    <div id="topicLibrary" aria-live="polite"></div>
+  </section>
+
+  <section id="sec-pipeline" class="section">
+    <div class="eyebrow">CREATION PIPELINE</div>
+    <div class="page-head"><div><h1>创作流水线</h1><p class="subtitle">草稿 → 待发布 → 已发布，脚本与拍摄卡随稿件保留。</p></div>
+      <button class="primary-btn" data-open-task="write_by_topic">按选题写文案</button></div>
+    <div id="scriptsList" class="script-list"></div>
+  </section>
+
+  <section id="sec-shots" class="section">
+    <div class="eyebrow">STORYBOARD</div>
+    <div class="page-head"><div><h1>分镜素材</h1><p class="subtitle">基于 FFmpeg 实测帧差切镜，逐镜保留代表帧与绘图提示词。</p></div>
+      <button class="primary-btn" data-open-task="shot_analysis">新建分镜分析</button></div>
+    <div class="panel"><div class="panel-head"><h2>视频批次</h2></div><div id="videosTable"></div></div>
+    <div id="shotsArea"></div>
+  </section>
+
+  <section id="sec-system-settings" class="section" aria-labelledby="systemSettingsTitle">
+    <div class="system-settings-layout">
+      <nav id="systemSettingsNav" aria-label="系统设置功能">
+        <h1 id="systemSettingsTitle" class="system-settings-label">系统设置</h1>
+        <details class="system-settings-group" name="system-settings-groups">
+          <summary><span data-shell-icon="plug" aria-hidden="true"></span>连接设置</summary>
+          <div class="system-settings-links">
+            <a href="#system-settings-section/models" data-system-panel="models"><span data-shell-icon="sliders" aria-hidden="true"></span>模型连接</a>
+            <a href="#system-settings-section/relays" data-system-panel="relays"><span data-shell-icon="board" aria-hidden="true"></span>数据中转站</a>
+          </div>
+        </details>
+        <details class="system-settings-group" name="system-settings-groups">
+          <summary><span data-shell-icon="sliders" aria-hidden="true"></span>工作台配置</summary>
+          <div class="system-settings-links">
+            <a href="#system-settings-section/config" data-system-panel="config"><span data-shell-icon="sliders" aria-hidden="true"></span>功能设置</a>
+            <a href="#system-settings-section/manual" data-system-panel="manual"><span data-shell-icon="edit" aria-hidden="true"></span>手工补录</a>
+            <a href="#system-settings-section/templates" data-system-panel="templates"><span data-shell-icon="doc" aria-hidden="true"></span>模板管理</a>
+          </div>
+        </details>
+        <details class="system-settings-group" name="system-settings-groups" open>
+          <summary><span data-shell-icon="folder" aria-hidden="true"></span>数据安全</summary>
+          <div class="system-settings-links">
+            <a href="#system-settings-section/backup" data-system-panel="backup"><span data-shell-icon="doc" aria-hidden="true"></span>备份与恢复</a>
+          </div>
+        </details>
+        <details class="system-settings-group" name="system-settings-groups" open>
+          <summary><span data-shell-icon="user" aria-hidden="true"></span>账号与权限</summary>
+          <div class="system-settings-links">
+            <a href="#system-settings-section/users" data-system-panel="users"><span data-shell-icon="user" aria-hidden="true"></span>用户管理</a>
+          </div>
+        </details>
+        <details class="system-settings-group" name="system-settings-groups" open>
+          <summary><span data-shell-icon="board" aria-hidden="true"></span>系统运维</summary>
+          <div class="system-settings-links">
+            <a href="#system-settings-section/status" data-system-panel="status"><span data-shell-icon="chart" aria-hidden="true"></span>运行状态</a>
+            <a href="#system-settings-section/monitor" data-system-panel="monitor"><span data-shell-icon="trend" aria-hidden="true"></span>监控告警</a>
+            <a href="#system-settings-section/deploy" data-system-panel="deploy"><span data-shell-icon="layers" aria-hidden="true"></span>版本与部署</a>
+            <a href="#system-settings-section/tasks" data-system-panel="tasks"><span data-shell-icon="list" aria-hidden="true"></span>任务管理</a>
+          </div>
+        </details>
+      </nav>
+      <div class="system-settings-content">
+        <section id="systemPanel-models" data-system-content="models" aria-labelledby="systemModelsTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemModelsTitle">模型连接</h2></div>
+          <div id="systemModelConnections"></div>
+        </section>
+        <section id="systemPanel-relays" data-system-content="relays" aria-labelledby="systemRelaysTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemRelaysTitle">数据中转站</h2></div>
+          <div id="systemRelayConnections"></div>
+        </section>
+        <section id="systemPanel-users" data-system-content="users" aria-labelledby="systemUsersTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemUsersTitle">用户管理</h2>
+            <button id="refreshSystemUsers" type="button" class="ghost-btn"><span data-shell-icon="refresh" aria-hidden="true"></span>刷新</button>
+          </div>
+          <p class="muted">所有用户共享当前团队工作区；管理员管设置与采集，编辑可做业务操作，只读只能查看。</p>
+          <form id="systemUserForm" class="system-user-form">
+            <input name="username" placeholder="用户名" autocomplete="off" required>
+            <input name="display_name" placeholder="显示名（可选）" autocomplete="off">
+            <input name="password" type="password" placeholder="初始密码（至少 8 位）" autocomplete="new-password" required>
+            <select name="role" aria-label="角色">
+              <option value="editor">编辑</option>
+              <option value="viewer">只读</option>
+              <option value="admin">管理员</option>
+            </select>
+            <button class="primary-btn" type="submit">创建用户</button>
+          </form>
+          <div id="systemUserList"></div>
+        </section>
+        <section id="systemPanel-backup" data-system-content="backup" aria-labelledby="systemBackupTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemBackupTitle">备份与恢复</h2>
+            <div class="system-backup-actions">
+              <button id="systemBackupNow" type="button" class="primary-btn">立即备份</button>
+              <button id="systemBackupDrill" type="button" class="ghost-btn">恢复演练</button>
+              <button id="refreshSystemBackups" type="button" class="ghost-btn"><span data-shell-icon="refresh" aria-hidden="true"></span>刷新</button>
+            </div>
+          </div>
+          <p class="muted">数据库每天自动备份一次，保留最近 3 个月（90 天），过期自动清理；回退前会先自动保存一份当前数据，方便再退回来。回退完成后建议重启工作台服务。</p>
+          <form id="systemBackupCopyForm" hidden>
+            <div class="field">
+              <label for="systemBackupCopyDirectory">自动备份副本文件夹</label>
+              <input id="systemBackupCopyDirectory" type="text" placeholder="填写另一块磁盘上的文件夹路径"
+                aria-describedby="systemBackupCopyStatus">
+            </div>
+            <button type="submit" class="ghost-btn" id="systemBackupCopySave">保存并复制</button>
+            <p class="muted" id="systemBackupCopyStatus" role="status"></p>
+          </form>
+          <div id="systemBackupList"></div>
+          <h3 class="system-subhead">恢复演练记录</h3>
+          <div id="systemBackupDrills"></div>
+        </section>
+        <section id="systemPanel-monitor" data-system-content="monitor" aria-labelledby="systemMonitorTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemMonitorTitle">监控告警</h2>
+            <button id="refreshSystemMonitor" type="button" class="ghost-btn"><span data-shell-icon="refresh" aria-hidden="true"></span>刷新</button>
+          </div>
+          <div id="systemMonitorCards" class="monitor-grid"></div>
+          <details class="monitor-alert-config">
+            <summary>告警 Webhook 与阈值</summary>
+            <form id="systemAlertForm" class="system-user-form">
+              <input name="webhook" placeholder="Webhook 地址（留空只记录不推送）" autocomplete="off">
+              <select name="type" aria-label="Webhook 类型">
+                <option value="generic">通用 JSON</option>
+                <option value="wecom">企业微信</option>
+                <option value="dingtalk">钉钉</option>
+                <option value="feishu">飞书</option>
+              </select>
+              <input name="disk_gb" type="number" min="1" placeholder="磁盘阈值 GB">
+              <input name="backup_hours" type="number" min="1" placeholder="备份阈值 小时">
+              <button class="primary-btn" type="submit">保存</button>
+              <button id="systemAlertTest" type="button" class="ghost-btn">发送测试</button>
+              <button id="systemAlertCheck" type="button" class="ghost-btn">立即检查</button>
+            </form>
+          </details>
+          <div id="systemAlertList"></div>
+        </section>
+        <section id="systemPanel-deploy" data-system-content="deploy" aria-labelledby="systemDeployTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemDeployTitle">版本与部署</h2>
+            <div class="system-backup-actions">
+              <button id="systemCiRun" type="button" class="primary-btn">运行自检</button>
+              <button id="systemRestartServer" type="button" class="ghost-btn">重启服务</button>
+              <button id="refreshSystemCi" type="button" class="ghost-btn"><span data-shell-icon="refresh" aria-hidden="true"></span>刷新</button>
+            </div>
+          </div>
+          <p class="muted">在源码环境检查 Python 编译、前端语法、单元测试和 Git diff。</p>
+          <div id="systemCiResult"></div>
+          <h3 class="system-subhead">部署方式</h3>
+          <div class="monitor-note">
+            <p>当前是单机单实例：SQLite + 本机采集队列。远程访问请用 HTTPS 反向代理，不要把 8766/18788 直接端口映射。</p>
+            <p>推送前自检可安装钩子：<code>python tools\install_hooks.py</code>；GitHub 仓库已带 <code>.github/workflows/ci.yml</code>。</p>
+            <p>多实例/按用户隔离数据需要改数据层（PostgreSQL + 共享队列 + 对象存储），不在当前单机版本里。</p>
+          </div>
+          <h3 class="system-subhead">云端就绪</h3>
+          <div id="systemCloudStatus" class="monitor-note" aria-live="polite">正在检查 COS 与数据库配置…</div>
+        </section>
+        <section id="systemPanel-status" data-system-content="status" aria-labelledby="systemStatusTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemStatusTitle">运行状态</h2><button id="refreshSystemSettings" type="button" class="ghost-btn"><span data-shell-icon="refresh" aria-hidden="true"></span>刷新状态</button></div>
+          <p id="systemSettingsStatus" role="status" class="muted"></p>
+          <div id="systemQueue"></div>
+        </section>
+        <section id="systemPanel-tasks" data-system-content="tasks" aria-labelledby="systemTasksTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemTasksTitle">任务管理</h2><button id="refreshSystemTasks" type="button" class="ghost-btn"><span data-shell-icon="refresh" aria-hidden="true"></span>刷新任务</button></div>
+          <div id="systemTaskControls"></div>
+        </section>
+        <section id="systemPanel-config" data-system-content="config" aria-labelledby="systemConfigTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemConfigTitle">功能设置</h2></div>
+          <p class="system-settings-empty">功能设置待接入。</p>
+        </section>
+        <section id="systemPanel-manual" data-system-content="manual" aria-labelledby="systemManualTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemManualTitle">手工补录</h2></div>
+          <p class="system-settings-empty">手工补录待接入。</p>
+        </section>
+        <section id="systemPanel-templates" data-system-content="templates" aria-labelledby="systemTemplatesTitle" hidden>
+          <div class="system-settings-head"><h2 id="systemTemplatesTitle">模板管理</h2></div>
+          <p class="system-settings-empty">模板管理待接入。</p>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+</div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div><div class="drawer-eyebrow" id="drawerGroup">常用</div><h2 id="drawerTitle">任务</h2></div>
+    <button class="close-btn" id="drawerClose" aria-label="关闭">×</button>
+  </div>
+  <p class="drawer-desc" id="drawerDesc"></p>
+  <form id="taskForm" class="task-form"></form>
+  <div class="drawer-actions">
+    <button class="primary-btn" id="btnRun">开始执行</button>
+    <span class="engine-note" id="drawerEngine"></span>
+  </div>
+  <div class="drawer-result" id="drawerResult"></div>
+</aside>
+
+<div class="modal-mask" id="modalMask"></div>
+<div class="modal" id="modal">
+  <div class="modal-head"><h2>连接设置</h2><button class="close-btn" id="modalClose">×</button></div>
+  <p class="muted">全部配置只保存在本机 SQLite，不上传。留空也能使用本地规则引擎。</p>
+  <div class="setup-guide">
+    <b>什么都不填也能用</b>：本地规则引擎 + 已入库样本可跑完全部功能卡。<br>
+    ① 想让拆解/文案质量更好 → 只需申请一个 <b>API Key</b>（下方有各家直达入口）<br>
+    ② 抖音采集、登录、Codex 等底层配置已收到「高级」页，日常不用碰<br>
+    ③ 其余项都有默认值或由你自己填写，不需要去别处获取
+  </div>
+  <div class="settings-tabs" id="settingsTabs">
+    <button data-stab="basic" class="on">常用</button>
+    <button data-stab="advanced">高级</button>
+  </div>
+  <div class="settings-grid" id="settingsGrid"></div>
+  <div class="collector-actions adv-only">
+    <button class="ghost-btn" id="btnCollectorStatus">检测采集环境</button>
+    <button class="ghost-btn" id="btnLoginBrowser">打开登录浏览器</button>
+    <button class="ghost-btn" id="btnSelftest">运行采集链路自检</button>
+    <button class="ghost-btn" id="btnTestCodex">检测 Codex 环境</button>
+    <button class="ghost-btn" id="btnTestLlm">测试模型连接</button>
+  </div>
+  <div class="muted adv-only" id="collectorMsg"></div>
+  <div class="pool-panel adv-only" id="poolPanel">
+    <div class="sec-label adv-only">出口地址池（多个代理轮换出口 IP，降低风控）</div>
+    <div class="field adv-only">
+      <label>粘贴代理地址（每行一个）</label>
+      <textarea id="poolInput" spellcheck="false" placeholder="1.2.3.4:8080&#10;user:pass@1.2.3.4:8080&#10;1.2.3.4:8080:user:pass&#10;socks5://1.2.3.4:1080&#10;# 井号开头是注释，可以贴代理商给的整段列表"></textarea>
+      <div class="hint">只填你自己有权使用的代理（本机 Clash 端口、你购买的住宅/隧道代理都可以），
+        一次可以贴几十上百个。填好后到「高级」把「使用地址池」设为开启，并按地址数调高「并发分片数」；
+        采集时按地址轮换，被要求滑块验证的地址会自动冷却。目标 500 条这类大单会自动加开分片（排序 + 视频/综合标签页）。</div>
+    </div>
+    <div class="pool-actions adv-only">
+      <button class="ghost-btn" id="btnPoolToggle">启用地址池</button>
+      <button class="ghost-btn" id="btnPoolAdd">添加地址</button>
+      <button class="ghost-btn" id="btnPoolCheck">检测全部</button>
+      <button class="ghost-btn" id="btnPoolReset">重置冷却</button>
+      <button class="ghost-btn" id="btnPoolRefresh">刷新状态</button>
+    </div>
+    <div class="pool-list adv-only" id="poolList"></div>
+    <div class="muted adv-only" id="poolMsg"></div>
+    <div class="sec-label adv-only">接口用量（两类分开计）</div>
+    <div class="muted adv-only" id="usageLine">读取中…</div>
+  </div>
+  <div class="modal-actions"><button class="primary-btn" id="btnSaveSettings">保存设置</button></div>
+  <div class="muted" id="settingsMsg"></div>
+</div>
+
+<div class="modal-mask" id="contentMask"></div>
+<div class="content-modal" id="contentModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle" inert>
+  <div class="cm-fixed-header">
+  <div class="cm-head"><div class="eyebrow">FULL CONTENT</div>
+    <button class="close-btn" id="contentClose" aria-label="关闭">×</button></div>
+  <h2 id="cmTitle"></h2>
+  <div id="cmInterest" hidden></div>
+  <button type="button" class="ghost-btn" id="cmFocus" hidden aria-pressed="false">专注阅读</button>
+  </div>
+  <div id="cmScroll" tabindex="0" role="region" aria-label="作品详情内容">
+  <div class="cm-stats" id="cmStats"></div>
+  <div class="cm-video" id="cmVideo"></div>
+  <div class="cm-notice" id="cmNotice"></div>
+  <div class="report-tabs" id="cmTabs"></div>
+  <div class="cm-body" id="cmBody"></div>
+  <div class="cm-footer">
+    <span class="muted">仅处理当前这条记录：</span>
+    <button class="ghost-btn" data-cmact="copy_analysis">文案分析</button>
+    <button class="ghost-btn" data-cmact="copy_rewrite">文案改写</button>
+    <button class="ghost-btn" data-cmact="shot_material">视频拆解</button>
+    <button class="ghost-btn" id="cmSaveTopic">存为选题</button>
+    <button class="primary-btn" id="cmWriteTopic">从作品写稿</button>
+    <span style="flex:1"></span>
+    <button class="ghost-btn" id="cmRefill">补提这条文案</button>
+    <button class="ghost-btn" id="cmCopy">复制全文</button>
+    <button class="primary-btn" id="cmCloseBtn">关闭</button>
+  </div>
+  <p class="muted play-estimate-note" id="cmPlayNote" hidden></p>
+  </div>
+</div>
+
+<div class="modal-mask" id="imgMask"></div>
+<div class="img-modal" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgTitle" inert>
+  <div class="im-head"><div><div class="eyebrow">COVER</div><h2 id="imgTitle">封面</h2></div>
+    <button class="close-btn" id="imgClose" aria-label="关闭">×</button></div>
+  <div class="im-body"><img id="imgBig" alt="作品封面"></div>
+  <div class="im-foot"><span class="muted" id="imgMeta"></span><span style="flex:1"></span>
+    <a class="ghost-btn" id="imgOpen" target="_blank" rel="noopener">打开原作品 ↗</a></div>
+</div>
+
+<div class="modal-mask" id="compactMask"></div>
+<div class="content-modal" id="compactModal" inert>
+  <div class="compact-header">
+    <div class="cm-head"><div class="eyebrow">紧凑阅读</div>
+      <button class="close-btn" id="compactClose" aria-label="关闭">×</button></div>
+    <h2 id="compactTitle">全部内容</h2>
+  </div>
+  <div class="compact-list" id="compactBody" tabindex="0" role="region" aria-label="阅读正文"></div>
+</div>
+
+
+
+<div class="modal-mask" id="shotReportMask"></div>
+<div class="content-modal" id="shotReportModal" role="dialog" aria-modal="true" aria-labelledby="shotReportTitle" inert>
+  <div class="shot-report-header">
+  <div class="cm-head"><div class="eyebrow">报告全文</div>
+    <button class="close-btn" id="shotReportClose" aria-label="关闭">×</button></div>
+  <h2 id="shotReportTitle">分镜分析报告.md</h2>
+  <div class="insight-acts">
+    <button type="button" class="ghost-btn" id="shotReportFocus" aria-pressed="false">专注阅读</button>
+    <button class="ghost-btn" id="shotReportCopy">复制全文</button>
+    <button class="ghost-btn" id="shotReportDownload">下载原文件</button>
+  </div>
+  <div class="report-tabs" id="shotReportTabs"></div>
+  </div>
+  <div id="shotReportScroll" tabindex="0" role="region" aria-label="分镜报告正文">
+  <div class="insight-source" id="shotReportSource"></div>
+  <details class="howto" id="shotReportOutline"><summary>按章节阅读</summary>
+    <div class="howto-body" id="shotReportOutlineBody"></div></details>
+  <div class="cm-body"><div class="insight-body-text" id="shotReportBody"></div></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="insightMask"></div>
+<div class="content-modal" id="insightModal" role="dialog" aria-modal="true" aria-labelledby="insightTitle" inert>
+  <div class="insight-header">
+    <div class="cm-head"><div class="eyebrow">榜单运营解读报告</div>
+      <button class="close-btn" id="insightClose" aria-label="关闭">×</button></div>
+    <h2 id="insightTitle">榜单解读报告.md</h2>
+    <div class="insight-acts">
+      <button type="button" class="ghost-btn" id="insightFocus" aria-pressed="false">专注阅读</button>
+      <button class="ghost-btn" id="insightCopy">复制全文</button>
+      <button class="ghost-btn" id="insightDownload">下载md文件</button>
+      <button type="button" class="ghost-btn" id="insightSendToVideo" hidden>发送到视频工作台</button>
+    </div>
+    <div class="report-tabs" id="insightTabs"></div>
+  </div>
+  <div id="insightScroll" tabindex="0" role="region" aria-label="榜单解读正文">
+    <div class="insight-source" id="insightSource"></div>
+    <div class="cm-body" id="insightBody"></div>
+  </div>
+</div>
+
+<dialog id="accountLogoutDialog" class="action-confirm-dialog" aria-labelledby="accountLogoutTitle" aria-describedby="accountLogoutDescription">
+  <form method="dialog">
+    <h2 id="accountLogoutTitle">退出抖音登录？</h2>
+    <p id="accountLogoutDescription">退出后将解除当前账号绑定，并回到首页。已保存的素材和运营资料会保留。</p>
+    <div class="action-confirm-buttons">
+      <button type="submit" value="cancel" class="ghost-btn" autofocus>取消</button>
+      <button type="submit" value="logout" class="primary-btn">确认退出</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="resultDeleteDialog" class="action-confirm-dialog" aria-labelledby="resultDeleteTitle" aria-describedby="resultDeleteDescription">
+  <form method="dialog">
+    <h2 id="resultDeleteTitle">删除创作成果？</h2>
+    <p id="resultDeleteDescription"></p>
+    <div class="action-confirm-buttons">
+      <button type="submit" value="cancel" class="ghost-btn" autofocus>取消</button>
+      <button type="submit" value="delete" class="danger-btn">确认删除</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="homeDialog" aria-labelledby="homeDialogTitle">
+  <div class="home-dialog-header"><h2 id="homeDialogTitle"></h2><button type="button" class="ghost-btn" id="homeDialogClose" autofocus>关闭</button></div>
+  <div id="homeDialogBody"></div>
+</dialog>
+<dialog id="scriptWorkbench" class="script-dialog" aria-labelledby="scriptDialogTitle">
+  <header class="script-dialog-header">
+    <h2 id="scriptDialogTitle" tabindex="-1"></h2>
+    <button class="ghost-btn" type="button" id="scriptDialogClose">关闭</button>
+  </header>
+  <div class="script-dialog-pinned" id="scriptDialogPinned" hidden></div>
+  <div class="script-dialog-content" id="scriptDialogContent"></div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+window.__lctAssetFailed = function (script) {
+  if (window.__lctAssetError) return;
+  window.__lctAssetError = true;
+  var box = document.createElement('div');
+  box.style.cssText = 'max-width:560px;margin:12vh auto;padding:28px;border:1px solid #e1e4e8;border-radius:12px;background:#fff;font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#1f2937';
+  var title = document.createElement('h2'); title.textContent = '工作台脚本加载失败';
+  title.style.cssText = 'margin:0 0 8px;font-size:20px';
+  var text = document.createElement('p'); text.textContent = '请重新加载页面。';
+  text.style.cssText = 'margin:0 0 16px;color:#6b7280';
+  var button = document.createElement('button'); button.textContent = '重新加载'; button.style.cssText = 'padding:8px 12px;border:1px solid #d7dbe0;border-radius:7px;background:#fff;cursor:pointer';
+  button.onclick = function () {
+    try { sessionStorage.removeItem('lct-asset-retried'); } catch (_) {}
+    location.reload();
+  };
+  box.append(title, text, button); document.body.replaceChildren(box);
+  // 只有出错的脚本恢复后才刷新，每次启动最多自动刷新一次。
+  if (!script || !script.src) return;
+  try {
+    if (sessionStorage.getItem('lct-asset-retried')) return;
+  } catch (_) { return; }
+  setTimeout(function () {
+    fetch(script.src, {cache: 'no-store', signal: AbortSignal.timeout(5000)})
+      .then(function (response) {
+        if (!response.ok || !/javascript|ecmascript/i.test(response.headers.get('Content-Type') || '')) return;
+        sessionStorage.setItem('lct-asset-retried', '1');
+        location.reload();
+      }).catch(function () {});
+  }, 1000);
+};
+</script>
+<script src="/web/system-settings.js?v=33"></script>
+<script src="/web/auth.js?v=3"></script>
+<script src="/web/tabs.js?v=5"></script>
+<script src="/web/boot.js?v=2"></script>
+<script src="/web/app.js?v=250" onerror="__lctAssetFailed(this)"></script>
+<script src="/web/home.js?v=48" onerror="__lctAssetFailed(this)"></script>
+<script src="/web/script-workbench.js?v=8"></script>
+<script src="/web/position-chat.js?v=13"></script>
+<script>
+if (!window.__lctAssetError) {
+  if (typeof boot === 'function' && typeof initHome === 'function') boot();
+  else {
+    var startupStatus = document.getElementById('homeStatus');
+    if (startupStatus) {
+      document.querySelectorAll('.section').forEach(function (section) {
+        section.classList.toggle('active', section.id === 'sec-home');
+      });
+      document.getElementById('homeStatusText').textContent = '工作台脚本未能启动。';
+      document.getElementById('retryHomeLoad').onclick = function () { location.reload(); };
+      startupStatus.hidden = false;
+    }
+  }
+}
+</script>
+</body>
+</html>

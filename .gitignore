@@ -1,0 +1,30 @@
+# Runtime and user data
+/data/
+/exports/
+/work/
+/outputs/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.dump
+*.log
+.env
+.env.*
+*.pem
+*.key
+
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Local handoff and deployment notes
+/交接文档.md
+/WORKSPACE-INTEGRATION.md
+/docs/CLOUD.md
