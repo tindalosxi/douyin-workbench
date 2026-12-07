@@ -16,6 +16,20 @@ A local content workspace for Douyin creators. Organize posts and comments, turn
 | Tasks and data | Follow task progress, inspect results, export samples, and back up or restore the database |
 | Integrations | Read the task catalog and export production and AI handoff data |
 
+## Screenshots
+
+**Workspace home** · Open tools for content research, topic planning, scripts, and publishing reviews.
+
+![Gray workspace home with shortcuts and a workspace overview](docs/home.png)
+
+**Script brief** · Set a topic, target duration, and writing requirements. The screenshot shows a sample brief.
+
+![Script brief form with a sample topic about smartphone photography](docs/topic-planning.png)
+
+**Task catalog** · Browse and search tasks for copy analysis, storyboards, and content collection.
+
+![Task catalog with task cards, search, and category filters](docs/task-catalog.png)
+
 ## Getting started
 
 On Windows, open the project folder and double-click `start.bat`. Open `http://localhost:18889/` for the workspace or `http://localhost:18889/admin` for administration.
