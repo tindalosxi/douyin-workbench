@@ -223,7 +223,7 @@ def resolve(handler):
     if not user:
         return None
     handler.host_user = user
-    workspace = int(db.get_setting("self_account_id", "1") or 1)
+    workspace = db.active_owner()
     role = "admin" if user["role"] == "admin" else "user"
     return workspace, role
 

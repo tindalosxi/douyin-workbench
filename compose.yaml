@@ -1,0 +1,20 @@
+services:
+  workbench:
+    image: ${WORKBENCH_IMAGE:-douyin-workbench:local}
+    build: .
+    init: true
+    restart: unless-stopped
+    shm_size: 256m
+    ports:
+      - "127.0.0.1:${WORKBENCH_PORT:-18889}:18889"
+    environment:
+      LCT_ADMIN_USER: ${LCT_ADMIN_USER:-admin}
+      LCT_ADMIN_PASSWORD: ${LCT_ADMIN_PASSWORD:?Set LCT_ADMIN_PASSWORD in .env}
+      LCT_DB_URL: ${LCT_DB_URL:-}
+      LCT_COOKIE_SECURE: ${LCT_COOKIE_SECURE:-0}
+      LCT_TRUSTED_ORIGINS: ${LCT_TRUSTED_ORIGINS:-http://127.0.0.1:${WORKBENCH_PORT:-18889},http://localhost:${WORKBENCH_PORT:-18889}}
+    volumes:
+      - workbench_data:/app/data
+
+volumes:
+  workbench_data:

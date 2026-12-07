@@ -32,6 +32,8 @@ A local content workspace for Douyin creators. Organize posts and comments, turn
 
 ## Getting started
 
+For Docker Compose on Linux `amd64` or `arm64`, see the [Docker guide](docs/DOCKER.md#docker-quick-start).
+
 On Windows, open the project folder and double-click `start.bat`. Open `http://localhost:18889/` for the workspace or `http://localhost:18889/admin` for administration.
 
 You can also start it from PowerShell with Python 3.10+:

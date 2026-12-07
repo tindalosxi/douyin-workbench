@@ -67,6 +67,24 @@ _no_console_subprocess()
 
 PORT = int(os.environ.get("LCT_PORT", "18889"))
 HOST = "127.0.0.1"
+BIND_HOST = os.environ.get("LCT_BIND_HOST") or HOST
+
+
+def _origin_parts(value):
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None:
+            return None
+        default_port = 443 if parsed.scheme == "https" else 80
+        return parsed.scheme, parsed.hostname, parsed.port if parsed.port is not None else default_port
+    except ValueError:
+        return None
+
+
+TRUSTED_ORIGINS = {
+    origin for value in os.environ.get("LCT_TRUSTED_ORIGINS", "").split(",")
+    if (origin := _origin_parts(value.strip())) is not None
+}
 ADMIN_STATUS_PATH = "/api/workspace/v1/admin/status"
 ADMIN_CONNECTIONS_PATH = "/api/workspace/v1/admin/connections"
 ADMIN_MODEL_TEST_PATH = ADMIN_CONNECTIONS_PATH + "/test-model"
@@ -229,11 +247,13 @@ class Handler(BaseHTTPRequestHandler):
             identity = WorkspaceIdentity(*identity)
         if type(identity) is int:
             identity = WorkspaceIdentity(identity)
+        host_session = host_auth.enabled() and bool(getattr(self, "host_user", None))
         if (not isinstance(identity, WorkspaceIdentity) or type(identity.workspace_id) is not int
-                or identity.workspace_id <= 0 or identity.role not in ("user", "admin")):
+                or identity.workspace_id < 0 or (identity.workspace_id == 0 and not host_session)
+                or identity.role not in ("user", "admin")):
             return self._err("WORKSPACE_AUTH_REQUIRED", 401)
         owner = identity.workspace_id
-        if not db.one("SELECT id FROM accounts WHERE id=?", (owner,)):
+        if owner and not db.one("SELECT id FROM accounts WHERE id=?", (owner,)):
             return self._err("WORKSPACE_NOT_FOUND", 404)
 
         path = urllib.parse.urlsplit(self.path).path
@@ -345,12 +365,12 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin") or self.headers.get("Referer") or ""
         if not origin:
             return True                      # 命令行/本地脚本没有 Origin
-        try:
-            parsed = urllib.parse.urlsplit(origin)
-            port = parsed.port or (443 if parsed.scheme == "https" else 80)
-        except ValueError:
+        parts = _origin_parts(origin)
+        if parts is None:
             return False
-        host = (parsed.hostname or "").lower()
+        if parts in TRUSTED_ORIGINS:
+            return True
+        _, host, port = parts
         return host in ("127.0.0.1", "localhost", "::1") and port == self.server.server_address[1]
 
     def _integration(self, path, qs):
@@ -1806,6 +1826,9 @@ def _already_serving():
 
 
 def main():
+    if BIND_HOST != HOST and not host_auth.enabled():
+        print("HOST_MODE_REQUIRED: LCT_BIND_HOST requires LCT_HOST_MODE=1.")
+        return 1
     try:
         from core import nightly
         nightly.start()
@@ -1857,10 +1880,10 @@ def main():
             print("SQLite + 本机任务队列只允许单写实例；请先关闭另一个工作台进程。")
             return 4
     try:
-        server = WorkbenchHTTPServer((HOST, PORT), Handler)
+        server = WorkbenchHTTPServer((BIND_HOST, PORT), Handler)
     except OSError as e:
         instance_lock.release(lock_handle)
-        print("PORT_BUSY: cannot bind %s:%d -> %s" % (HOST, PORT, e))
+        print("PORT_BUSY: cannot bind %s:%d -> %s" % (BIND_HOST, PORT, e))
         print("Another process owns the port. Open " + url + " directly.")
         return 2
 

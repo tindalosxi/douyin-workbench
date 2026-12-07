@@ -32,6 +32,8 @@
 
 ## 快速启动
 
+Docker 用户可按 [Docker 部署说明](docs/DOCKER.md) 配置 Compose，支持 Linux `amd64` 和 `arm64` 构建。
+
 在 Windows 上打开本项目文件夹并双击 `start.bat`。普通工作台在 `http://localhost:18889/`，管理页在 `http://localhost:18889/admin`。
 
 也可以在安装 Python 3.10+ 后从 PowerShell 启动：

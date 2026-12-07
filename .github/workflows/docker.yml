@@ -1,0 +1,56 @@
+name: Docker images
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      LCT_ADMIN_PASSWORD: docker-smoke-test-only
+      WORKBENCH_PORT: 18987
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker compose build
+      - name: Verify and start container
+        run: |
+          test "$(docker image inspect douyin-workbench:local --format '{{.Architecture}}')" = "${{ matrix.arch }}"
+          docker compose run --rm --no-deps --entrypoint sh workbench -c 'node --version && chromium --version && ffmpeg -version && pg_dump --version'
+          docker compose up --no-build --wait --wait-timeout 90
+      - name: Verify login and cross-origin protection
+        run: |
+          url="http://127.0.0.1:$WORKBENCH_PORT"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$url/api/workspace/v1/identity")" = 401
+          curl -fsS -c "$RUNNER_TEMP/workbench.cookies" \
+            -H "Origin: $url" -H 'Content-Type: application/json' \
+            -d '{"username":"admin","password":"docker-smoke-test-only"}' "$url/api/auth/login"
+          curl -fsS -b "$RUNNER_TEMP/workbench.cookies" "$url/api/workspace/v1/identity" > /dev/null
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Origin: https://example.invalid' \
+            -H 'Content-Type: application/json' -d '{}' "$url/api/auth/login")" = 403
+      - name: Export image
+        run: docker save -o douyin-workbench-${{ matrix.arch }}.tar douyin-workbench:local
+      - uses: actions/upload-artifact@v4
+        with:
+          name: douyin-workbench-${{ matrix.arch }}
+          path: douyin-workbench-${{ matrix.arch }}.tar
+          if-no-files-found: error
+      - name: Collect logs and remove test container
+        if: always()
+        run: |
+          docker compose logs
+          docker compose down -v
