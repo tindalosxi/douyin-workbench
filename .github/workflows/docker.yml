@@ -42,6 +42,20 @@ jobs:
           curl -fsS -b "$RUNNER_TEMP/workbench.cookies" "$url/api/workspace/v1/identity" > /dev/null
           test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Origin: https://example.invalid' \
             -H 'Content-Type: application/json' -d '{}' "$url/api/auth/login")" = 403
+      - name: Verify workbench and data persistence
+        run: |
+          url="http://127.0.0.1:$WORKBENCH_PORT"
+          cookies="$RUNNER_TEMP/workbench.cookies"
+          curl -fsS "$url/web/boot.js" > /dev/null
+          curl -fsS -b "$cookies" "$url/api/workspace/v1/home" > /dev/null
+          curl -fsS -b "$cookies" "$url/api/workspace/v1/admin/connections" > /dev/null
+          review_id="$(curl -fsS -b "$cookies" \
+            -H "Origin: $url" -H 'Content-Type: application/json' \
+            -d '{"title":"Docker persistence check","publish_date":"2026-01-01","plays":120,"likes":9}' \
+            "$url/api/reviews" | jq -er '.id | select(type == "number" and . > 0)')"
+          docker compose up --no-build --force-recreate --wait --wait-timeout 90
+          curl -fsS -b "$cookies" "$url/api/reviews" | jq -e --argjson id "$review_id" \
+            '.rows | any(.id == $id and .title == "Docker persistence check" and .plays == 120 and .likes == 9)'
       - name: Export image
         run: docker save -o douyin-workbench-${{ matrix.arch }}.tar douyin-workbench:local
       - uses: actions/upload-artifact@v4
